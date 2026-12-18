@@ -15,10 +15,7 @@ import pk.ajneb97.PlayerKits2;
 import pk.ajneb97.model.Kit;
 import pk.ajneb97.model.internal.KitVariable;
 import pk.ajneb97.model.item.*;
-import pk.ajneb97.utils.ItemUtils;
-import pk.ajneb97.utils.MiniMessageUtils;
-import pk.ajneb97.utils.OtherUtils;
-import pk.ajneb97.utils.ServerVersion;
+import pk.ajneb97.utils.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -146,6 +143,12 @@ public class KitItemManager {
                 }
             }
 
+            if(serverVersion.serverVersionGreaterEqualThan(serverVersion,ServerVersion.v26_4)){
+                if(isPaper){
+                    kitItem.setTooltipSplitLines(PaperUtils.getItemTooltipSplitLines(item));
+                }
+            }
+
             if(serverVersion.serverVersionGreaterEqualThan(serverVersion,ServerVersion.v1_21_R3)){
                 if(meta.hasItemModel()){
                     NamespacedKey key = meta.getItemModel();
@@ -226,6 +229,7 @@ public class KitItemManager {
         }
 
         boolean useMiniMessage = plugin.getConfigsManager().getMainConfigManager().isUseMiniMessage();
+        boolean isPaper = plugin.getDependencyManager().isPaper();
 
         //MAIN META
         ItemMeta meta = item.getItemMeta();
@@ -319,6 +323,13 @@ public class KitItemManager {
         item.setItemMeta(meta);
 
         //OTHER META
+        //OTHER META
+        if(serverVersion.serverVersionGreaterEqualThan(serverVersion,ServerVersion.v26_4)){
+            if(isPaper){
+                PaperUtils.setItemTooltipSplitLines(item, kitItem.isTooltipSplitLines());
+            }
+        }
+
         int color = kitItem.getColor();
         if(color != 0) {
             LeatherArmorMeta meta2 = (LeatherArmorMeta) item.getItemMeta();
@@ -365,7 +376,7 @@ public class KitItemManager {
         List<String> flags = kitItem.getFlags();
         if(flags != null) {
             for(String flag : flags) {
-                if (flag.equals("HIDE_ATTRIBUTES") && plugin.getDependencyManager().isPaper() &&
+                if (flag.equals("HIDE_ATTRIBUTES") && isPaper &&
                         serverVersion.serverVersionGreaterEqualThan(serverVersion, ServerVersion.v1_21_R1)) {
                     //Fix PAPER HIDE_ATTRIBUTES
                     ItemUtils.addDummyAttribute(meta,plugin);
@@ -420,6 +431,9 @@ public class KitItemManager {
             }
             if(item.getTooltipStyle() != null){
                 config.set(path+".tooltip_style",item.getTooltipStyle());
+            }
+            if(item.isTooltipSplitLines()){
+                config.set(path+".tooltip_split_lines",item.isTooltipSplitLines());
             }
             if(item.getModel() != null){
                 config.set(path+".model",item.getModel());
@@ -553,6 +567,7 @@ public class KitItemManager {
 
             boolean hideTooltip = config.getBoolean(path+".hide_tooltip");
             String tooltipStyle = config.contains(path+".tooltip_style") ? config.getString(path+".tooltip_style") : null;
+            boolean tooltipSplitLines = config.getBoolean(path+".tooltip_split_lines");
             String model = config.contains(path+".model") ? config.getString(path+".model") : null;
 
             KitItemSkullData skullData = null;
@@ -674,6 +689,7 @@ public class KitItemManager {
             kitItem.setCustomModelComponentData(customModelComponentData);
             kitItem.setHideTooltip(hideTooltip);
             kitItem.setTooltipStyle(tooltipStyle);
+            kitItem.setTooltipSplitLines(tooltipSplitLines);
             kitItem.setModel(model);
         }
 

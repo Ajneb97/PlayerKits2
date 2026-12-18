@@ -167,6 +167,7 @@ public class PlayerKits2 extends JavaPlugin {
                 serverVersion = ServerVersion.v26_3;
                 break;
             case "26.4":
+            case "26.4.1":
                 serverVersion = ServerVersion.v26_4;
                 break;
             default:
